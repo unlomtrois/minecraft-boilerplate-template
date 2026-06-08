@@ -1,0 +1,26 @@
+{
+  "name": "Minecraft Mod Dev Container",
+  // Java + Gradle image; the feature below pins the exact versions.
+  "image": "mcr.microsoft.com/devcontainers/java:21",
+  "features": {
+    "ghcr.io/devcontainers/features/java:1": {
+      "version": "21",
+      "installGradle": true,
+      // CUSTOMIZE: match gradle/wrapper/gradle-wrapper.properties.
+      "gradleVersion": "8.9"
+    }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "vscjava.vscode-java-pack",
+        "vscjava.vscode-gradle"
+      ]
+    }
+  },
+  // Use the host network stack, matching compose.yaml. The Docker bridge can
+  // mangle large Gradle downloads (reads time out) behind a VPN such as
+  // Tailscale; host networking sidesteps it. Remove if you don't hit timeouts.
+  "runArgs": ["--network=host"],
+  "postCreateCommand": "gradle --version"
+}

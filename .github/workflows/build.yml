@@ -1,0 +1,66 @@
+name: Build
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+  # Allow other workflows (e.g. release) to reuse this build job.
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          # CUSTOMIZE: match gradle/wrapper/gradle-wrapper.properties.
+          gradle-version: "8.9"
+
+      # Cache the built jars keyed by a hash of everything that affects them.
+      # If nothing changed, the jars are restored and the build is skipped, so
+      # a release (which reuses this workflow) reuses the previous build's jars.
+      - name: Restore built jars
+        id: jar-cache
+        uses: actions/cache@v4
+        with:
+          # CUSTOMIZE: one entry per loader module (or just build/libs).
+          path: |
+            neoforge/build/libs
+            fabric/build/libs
+          key: jars-${{ hashFiles('**/src/**', '**/*.gradle', 'settings.gradle', 'gradle.properties', 'gradle/wrapper/gradle-wrapper.properties') }}
+
+      - name: Build
+        if: steps.jar-cache.outputs.cache-hit != 'true'
+        run: gradle --no-daemon build
+
+      # CUSTOMIZE: one upload per loader. download-artifact in release.yml grabs
+      # all of them, so give each a distinct name.
+      - name: Upload NeoForge jar
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: neoforge
+          path: neoforge/build/libs/*.jar
+          if-no-files-found: error
+
+      - name: Upload Fabric jar
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fabric
+          path: fabric/build/libs/*.jar
+          if-no-files-found: error

@@ -1,0 +1,28 @@
+# Gradle
+.gradle
+build
+!src/**/build
+
+# Build container output
+dist
+
+# IDE - IntelliJ
+.idea
+*.iml
+*.ipr
+*.iws
+out
+
+# IDE - Eclipse
+.settings
+.classpath
+.project
+bin
+*.launch
+
+# Minecraft dev runs
+run
+logs
+
+# Gradle wrapper jar is usually committed; if you choose not to, uncomment:
+# /gradle/wrapper/gradle-wrapper.jar
